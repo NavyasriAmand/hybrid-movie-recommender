@@ -26,6 +26,7 @@ import pandas as pd
 logger = logging.getLogger(__name__)
 
 N_GENRES = 8
+POPULARITY_TEMPER = 0.35
 
 
 @dataclass(frozen=True)
@@ -50,9 +51,15 @@ def generate(params: GeneratorParams) -> pd.DataFrame:
     params.validate()
     rng = np.random.default_rng(params.seed)
 
-    user_taste = rng.dirichlet(alpha=np.full(N_GENRES, 0.4), size=params.n_users)
-    item_topic = rng.dirichlet(alpha=np.full(N_GENRES, 0.3), size=params.n_items)
+    # Sharp taste vectors (low Dirichlet alpha) give users strong genre
+    # preferences, so collaborative signal is learnable. The popularity prior
+    # is tempered with an exponent < 1; without it the Zipf head absorbed
+    # 40%+ of all interactions and every model collapsed onto the popularity
+    # ranking (see docs/adr and the war story in the README).
+    user_taste = rng.dirichlet(alpha=np.full(N_GENRES, 0.12), size=params.n_users)
+    item_topic = rng.dirichlet(alpha=np.full(N_GENRES, 0.08), size=params.n_items)
     popularity = rng.zipf(a=1.6, size=params.n_items).astype(np.float64)
+    popularity = popularity ** POPULARITY_TEMPER
     popularity /= popularity.sum()
 
     counts = rng.lognormal(mean=np.log(params.n_interactions / params.n_users), sigma=0.9,
