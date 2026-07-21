@@ -3,7 +3,6 @@ import pandas as pd
 import pytest
 
 from recsys.models.hybrid import HybridModel
-from recsys.models.popularity import PopularityModel
 
 
 class StubModel:

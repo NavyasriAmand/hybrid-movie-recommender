@@ -1,0 +1,27 @@
+services:
+  trainer:
+    build: .
+    command: python -m recsys.pipeline
+    volumes:
+      - ./artifacts:/app/artifacts
+      - ./data:/app/data
+    environment:
+      RECSYS_CONFIG: config/default.yaml
+
+  api:
+    build: .
+    command: gunicorn --workers 2 --bind 0.0.0.0:8080 "recsys.serving.app:create_app()"
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./artifacts:/app/artifacts
+    environment:
+      RECSYS_MODEL_PATH: artifacts/models.pkl
+    depends_on:
+      trainer:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health')"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
