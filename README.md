@@ -1,6 +1,6 @@
 # hybrid-movie-recommender
 
-Hybrid recommender (PyTorch BPR matrix factorization + item kNN) with confidence-weighted blending that lifts cold-user Precision@10 by 80% over raw collaborative filtering, served through a load-tested Flask API.
+New users get the worst recommendations exactly when first impressions matter most. This recommender closes that gap with a confidence-weighted blend of PyTorch matrix factorization, item kNN, and a popularity prior, lifting cold-user Precision@10 by 80% over raw collaborative filtering, served through a load-tested Flask API.
 
 ![CI](https://github.com/NavyasriAmand/hybrid-movie-recommender/actions/workflows/ci.yml/badge.svg)
 ![Coverage](https://img.shields.io/badge/coverage-94%25-brightgreen)
@@ -56,6 +56,7 @@ Reading the table:
 - On **warm** users, personalization crushes popularity (kNN 0.1173 vs 0.0483) and the hybrid adds another 10% on top of the best single model.
 - On **cold** users, the pattern inverts: raw kNN falls below even the popularity baseline (0.0082 vs 0.0138). The hybrid's blend weight backs off automatically and delivers 0.0148, an 80% lift over raw kNN.
 - The hybrid is the best model in **every segment simultaneously**. No hard if/else between cold and warm regimes is needed; the blend weight handles it continuously.
+- Why it matters in product terms: cold users are new signups, and their first-session recommendation quality is what decides whether they come back. A ranking policy that only wins on warm users optimizes for people who were already retained.
 
 ## Performance under load
 
