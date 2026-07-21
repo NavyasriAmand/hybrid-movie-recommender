@@ -28,6 +28,12 @@ class Recommender(ABC):
         scores = self.score_items(user_id).astype(np.float64, copy=True)
         if exclude:
             scores[list(exclude)] = -np.inf
-        k = min(k, scores.shape[0])
+        # Never backfill with excluded items: if fewer than k items remain
+        # recommendable, return fewer than k. Found via a failing test where
+        # a user who had seen 32 of 40 items was re-recommended seen items.
+        n_available = int(np.isfinite(scores).sum())
+        k = min(k, scores.shape[0], n_available)
+        if k == 0:
+            return []
         top = np.argpartition(-scores, k - 1)[:k]
         return top[np.argsort(-scores[top])].tolist()
