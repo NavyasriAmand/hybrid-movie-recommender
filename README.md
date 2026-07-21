@@ -113,7 +113,7 @@ git clone https://github.com/NavyasriAmand/hybrid-movie-recommender.git
 cd hybrid-movie-recommender
 python -m venv .venv && source .venv/bin/activate
 pip install torch --index-url https://download.pytorch.org/whl/cpu
-pip install -e ".[dev]" scipy
+pip install -e ".[dev]"
 python -m recsys.pipeline                 # ~40 s on CPU: generate, train, evaluate
 gunicorn --workers 2 --bind 0.0.0.0:8080 "recsys.serving.app:create_app()"
 curl "http://localhost:8080/recommendations/5?k=10"
