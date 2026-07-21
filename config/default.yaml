@@ -1,0 +1,31 @@
+data:
+  n_users: 2000
+  n_items: 1200
+  n_interactions: 120000
+  cold_user_fraction: 0.15
+  seed: 42
+  output_dir: data/generated
+
+model:
+  embedding_dim: 32
+  epochs: 8
+  batch_size: 4096
+  learning_rate: 0.01
+  weight_decay: 0.00001
+  negatives_per_positive: 4
+
+hybrid:
+  tau: 8.0
+  knn_neighbors: 50
+  cold_user_threshold: 5
+
+eval:
+  k: 10
+  test_fraction: 0.2
+
+serving:
+  host: 0.0.0.0
+  port: 8080
+  default_k: 10
+
+artifacts_dir: artifacts
